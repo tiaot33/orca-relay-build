@@ -14,8 +14,8 @@ on:
         default: false
         type: boolean
   schedule:
-    # 每周三北京时间 03:37（UTC 周二 19:37）错峰定检 1 次，平时零消耗
-    - cron: "37 19 * * 2"
+    # 每 6 小时错峰预检 1 次（UTC 00:37/06:37/12:37/18:37，北京时间 08:37/14:37/20:37/02:37），cloud/ 无变化时零 clone 快速跳过
+    - cron: "37 */6 * * *"
 
 permissions:
   contents: write

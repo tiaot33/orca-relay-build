@@ -97,7 +97,7 @@ jobs:
 
       - name: Checkout build repository (for optional patches)
         if: steps.check.outputs.should_build == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: self
 
@@ -125,7 +125,7 @@ jobs:
 
       - name: Setup Node.js 24
         if: steps.check.outputs.should_build == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
 
@@ -156,7 +156,9 @@ jobs:
 
           # Stage 1: Minimal build workspace (avoids downloading wrangler/workerd/push deps)
           cp "${CLOUD_SRC}/package.json" "${CLOUD_SRC}/pnpm-lock.yaml" "${CLOUD_SRC}/pnpm-workspace.yaml" "${CLOUD_SRC}/tsconfig.base.json" "${WORK_DIR}/build/"
-          cp -R "${CLOUD_SRC}/patches" "${WORK_DIR}/build/patches"
+          if [ -d "${CLOUD_SRC}/patches" ]; then
+            cp -R "${CLOUD_SRC}/patches" "${WORK_DIR}/build/patches"
+          fi
           cp -R "${CLOUD_SRC}/packages/relay-contract" "${WORK_DIR}/build/packages/relay-contract"
           cp -R "${CLOUD_SRC}/packages/postgres-schema" "${WORK_DIR}/build/packages/postgres-schema"
           cp -R "${CLOUD_SRC}/apps/relay" "${WORK_DIR}/build/apps/relay"
@@ -171,7 +173,9 @@ jobs:
 
           # Stage 2: Production-only runtime bundle
           cp "${CLOUD_SRC}/package.json" "${CLOUD_SRC}/pnpm-lock.yaml" "${CLOUD_SRC}/pnpm-workspace.yaml" "${WORK_DIR}/runtime/"
-          cp -R "${CLOUD_SRC}/patches" "${WORK_DIR}/runtime/patches"
+          if [ -d "${CLOUD_SRC}/patches" ]; then
+            cp -R "${CLOUD_SRC}/patches" "${WORK_DIR}/runtime/patches"
+          fi
           cp "${CLOUD_SRC}/packages/relay-contract/package.json" "${WORK_DIR}/runtime/packages/relay-contract/"
           cp -R "${WORK_DIR}/build/packages/relay-contract/dist" "${WORK_DIR}/runtime/packages/relay-contract/dist"
           cp "${CLOUD_SRC}/packages/postgres-schema/package.json" "${WORK_DIR}/runtime/packages/postgres-schema/"
